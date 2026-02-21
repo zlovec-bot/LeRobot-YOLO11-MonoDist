@@ -1,0 +1,76 @@
+LeRobot数据集处理器 - 项目结构
+=====================================
+
+核心文件
+--------
+yolo_distance_tracker.py      - 核心追踪器类（YOLOv11 + 单目测距）
+run_tracking.py               - 主程序（距离追踪，支持自动检测数据集）
+train_custom_model.py         - 模型训练脚本
+calibrate_camera.py           - 相机焦距标定工具
+check_training_data.py        - 训练数据检查工具
+example_usage.py              - Python API使用示例
+
+配置文件
+--------
+config_distance_tracking.yaml - 系统配置参数
+
+模型文件
+--------
+yolo11n.pt                    - YOLOv11 nano预训练模型
+best.pt                       - 训练好的自定义模型（如果有）
+
+文档
+----
+README.md                     - 完整使用文档（整合所有指南）
+QUICK_REFERENCE.txt           - 快速参考卡片
+PROJECT_STRUCTURE.txt         - 本文件
+
+数据目录
+--------
+training_*/                   - 训练项目目录
+  └── dataset/
+      ├── images/             - 图像数据
+      │   ├── train/          - 训练集
+      │   ├── val/            - 验证集
+      │   └── test/           - 测试集
+      ├── labels/             - 标注数据
+      │   ├── train/
+      │   ├── val/
+      │   └── test/
+      └── data.yaml           - 数据集配置
+
+runs/                         - 训练输出目录
+  └── train/
+      └── weights/
+          ├── best.pt         - 最佳模型
+          └── last.pt         - 最后模型
+
+快速开始
+--------
+1. 自动检测数据集:  python run_tracking.py --mode auto --preview
+2. 模型训练:        python train_custom_model.py
+3. 查看文档:        cat README.md
+
+数据集要求
+----------
+your_dataset/              # 数据集名称（任意）
+├── videos/                # 必需：视频目录
+│   ├── observation.images.front/
+│   │   └── chunk-000/
+│   │       └── *.mp4
+│   └── observation.images.wrist/
+│       └── chunk-000/
+│           └── *.mp4
+├── data/                  # 可选
+└── meta/                  # 可选
+
+处理流程
+--------
+1. 将数据集放在当前目录下
+2. 运行: python run_tracking.py --mode auto --preview
+3. 系统自动检测数据集
+4. 选择要处理的数据集
+5. 自动批量处理所有视频
+6. 输出到: 数据集/tracked_videos/
+
+详细说明请查看 README.md

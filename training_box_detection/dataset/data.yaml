@@ -1,0 +1,7 @@
+names:
+- box
+nc: 1
+path: E:\Scientific_Research_Practice\2026_Spring\Part3\lerobot\training_box_detection\dataset
+test: images/test
+train: images/train
+val: images/val

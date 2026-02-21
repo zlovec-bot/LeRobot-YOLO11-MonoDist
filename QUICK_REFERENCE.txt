@@ -1,0 +1,112 @@
+═══════════════════════════════════════════════════════════
+  LeRobot数据集处理器 - 快速参考
+═══════════════════════════════════════════════════════════
+
+📦 安装
+───────────────────────────────────────────────────────────
+pip install ultralytics opencv-python numpy pyyaml
+
+🚀 快速开始
+───────────────────────────────────────────────────────────
+# 实时处理视频
+python run_tracking.py --preview
+
+# 训练自定义模型
+python train_custom_model.py
+
+🎯 常用命令
+───────────────────────────────────────────────────────────
+# 自动检测和处理数据集（推荐）
+python run_tracking.py --mode auto --preview
+
+# 指定数据集
+python run_tracking.py --mode auto --dataset my_dataset --preview
+
+# 批量处理指定目录
+python run_tracking.py --mode batch --input my_dataset/videos --preview
+
+# 处理单个视频
+python run_tracking.py --mode single --input video.mp4 --preview
+
+# 相机标定
+python calibrate_camera.py --image cal.jpg --distance 1.0 --width 0.15
+
+# 数据标注（使用LabelImg）
+pip install labelImg
+labelImg train_dir label_dir
+
+# 数据检查
+python check_training_data.py --dataset training_my_model/dataset
+
+🔧 命令行参数
+───────────────────────────────────────────────────────────
+--mode {single,batch,auto}  处理模式（推荐使用auto）
+--input PATH                输入视频/目录
+--dataset NAME              指定数据集名称
+--model PATH                模型路径
+--focal-length FLOAT        相机焦距
+--box-width FLOAT           物体宽度
+--preview                   实时预览
+--conf FLOAT                置信度阈值
+--device {0,cpu}            设备
+
+💻 Python API
+───────────────────────────────────────────────────────────
+from yolo_distance_tracker import DistanceTracker
+
+tracker = DistanceTracker(
+    model_path='yolo11n.pt',
+    known_width=0.15,
+    focal_length=650.5
+)
+
+tracker.process_video('input.mp4', 'output.mp4', show_preview=True)
+
+🎓 训练流程
+───────────────────────────────────────────────────────────
+1. python train_custom_model.py
+2. 选择提取图像
+3. 标注数据（使用quick_annotate.py）
+4. 自动划分数据集
+5. 开始训练
+6. 使用训练好的模型
+
+📐 测距公式
+───────────────────────────────────────────────────────────
+distance = (known_width × focal_length) / pixel_width
+
+🐛 常见问题
+───────────────────────────────────────────────────────────
+Q: 无法识别目标？
+A: python train_custom_model.py
+
+Q: 距离不准？
+A: python calibrate_camera.py --image cal.jpg --distance 1.0 --width 0.15
+
+Q: 训练数据错误？
+A: python fix_common_issues.py
+
+Q: GPU内存不足？
+A: python run_tracking.py --device cpu
+
+📊 模型选择
+───────────────────────────────────────────────────────────
+yolo11n.pt  - 最快，实时处理
+yolo11s.pt  - 平衡
+yolo11m.pt  - 高精度
+yolo11l.pt  - 很高精度
+yolo11x.pt  - 最高精度
+
+📁 重要文件
+───────────────────────────────────────────────────────────
+README.md                  - 完整文档
+yolo_distance_tracker.py   - 核心代码
+run_tracking.py            - 主程序
+train_custom_model.py      - 训练脚本
+
+🆘 获取帮助
+───────────────────────────────────────────────────────────
+查看完整文档: cat README.md
+查看项目结构: cat PROJECT_STRUCTURE.txt
+
+═══════════════════════════════════════════════════════════

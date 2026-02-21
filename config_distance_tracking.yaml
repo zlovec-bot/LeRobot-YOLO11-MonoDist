@@ -1,0 +1,56 @@
+# YOLOv11距离追踪配置文件
+
+# YOLOv11模型配置
+model:
+  path: 'yolo11n.pt'  # 可选: yolo11s.pt, yolo11m.pt, yolo11l.pt, yolo11x.pt
+  confidence_threshold: 0.5
+  iou_threshold: 0.45
+
+# 相机参数配置
+camera:
+  # 纸盒实际尺寸（米）
+  known_width: 0.15  # 15cm，根据实际纸盒尺寸调整
+  known_height: 0.10  # 10cm
+  
+  # 焦距（像素）- 需要通过标定获得
+  focal_length: 600  # 默认值，建议标定后修改
+  
+  # 相机内参矩阵（可选，用于更精确的测距）
+  camera_matrix: null
+  # 示例格式:
+  # camera_matrix:
+  #   fx: 600.0
+  #   fy: 600.0
+  #   cx: 320.0
+  #   cy: 240.0
+
+# 标定参数（用于焦距标定）
+calibration:
+  # 在已知距离下测量物体的像素宽度
+  known_distance: 1.0  # 1米
+  measured_pixel_width: 90  # 在1米距离下纸盒的像素宽度
+
+# 视频处理配置
+video:
+  input_dir: 'so101_grab_dataset_1/videos'
+  output_dir: 'so101_grab_dataset_1/tracked_videos'
+  show_preview: false
+  save_stats: true
+
+# 目标检测配置
+detection:
+  target_classes:
+    - 'box'
+    - 'package'
+    - 'carton'
+  # 如果使用自定义训练的模型，指定类别ID
+  target_class_ids: []
+
+# 可视化配置
+visualization:
+  bbox_color: [0, 255, 0]  # BGR格式，绿色
+  text_color: [0, 0, 255]  # BGR格式，红色
+  bbox_thickness: 2
+  text_size: 0.6
+  show_distance_on_bbox: true
+  show_nearest_distance: true

@@ -1,0 +1,189 @@
+═══════════════════════════════════════════════════════════
+  LeRobot数据集处理器 - 使用示例
+═══════════════════════════════════════════════════════════
+
+📁 数据集准备
+───────────────────────────────────────────────────────────
+1. 将LeRobot数据集放在当前目录下
+   
+   目录结构示例：
+   lerobot-dataset-processor/
+   ├── so101_grab_dataset_1/
+   │   └── videos/
+   │       └── *.mp4
+   ├── my_experiment/
+   │   └── videos/
+   │       └── *.mp4
+   └── run_tracking.py
+
+2. 数据集可以有任意名称，只需包含 videos/ 目录
+
+🎯 场景1: 自动检测单个数据集
+───────────────────────────────────────────────────────────
+# 当前目录只有一个数据集时
+python run_tracking.py --mode auto --preview
+
+输出：
+  🔍 自动检测LeRobot数据集...
+  ✓ 找到 1 个数据集：
+    1. so101_grab_dataset_1 (2 个视频)
+  → 自动选择: so101_grab_dataset_1
+  📁 数据集: so101_grab_dataset_1
+  📹 视频目录: so101_grab_dataset_1/videos
+  💾 输出目录: so101_grab_dataset_1/tracked_videos
+
+🎯 场景2: 选择多个数据集中的一个
+───────────────────────────────────────────────────────────
+# 当前目录有多个数据集时
+python run_tracking.py --mode auto --preview
+
+输出：
+  🔍 自动检测LeRobot数据集...
+  ✓ 找到 3 个数据集：
+    1. so101_grab_dataset_1 (2 个视频)
+    2. experiment_data (5 个视频)
+    3. test_dataset (1 个视频)
+  
+  请选择数据集 (1-3，默认: 1): 2
+  
+  📁 数据集: experiment_data
+  📹 视频目录: experiment_data/videos
+  💾 输出目录: experiment_data/tracked_videos
+
+🎯 场景3: 直接指定数据集名称
+───────────────────────────────────────────────────────────
+python run_tracking.py --mode auto --dataset so101_grab_dataset_1 --preview
+
+# 跳过选择，直接处理指定数据集
+
+🎯 场景4: 手动指定路径
+───────────────────────────────────────────────────────────
+# 批量处理指定目录
+python run_tracking.py \
+  --mode batch \
+  --input my_dataset/videos \
+  --output my_dataset/tracked_videos \
+  --preview
+
+# 处理单个视频
+python run_tracking.py \
+  --mode single \
+  --input my_dataset/videos/observation.images.front/chunk-000/file-000.mp4 \
+  --output output.mp4 \
+  --preview
+
+🎯 场景5: 使用自定义模型
+───────────────────────────────────────────────────────────
+# 使用训练好的自定义模型
+python run_tracking.py \
+  --mode auto \
+  --model training_box_detection/runs/train/weights/best.pt \
+  --preview
+
+🎯 场景6: 调整检测参数
+───────────────────────────────────────────────────────────
+# 降低置信度阈值（检测更多目标）
+python run_tracking.py --mode auto --conf 0.3 --preview
+
+# 使用更大的模型（更准确）
+python run_tracking.py --mode auto --model yolo11m.pt --preview
+
+# 调整物体尺寸和焦距
+python run_tracking.py \
+  --mode auto \
+  --focal-length 650.5 \
+  --box-width 0.12 \
+  --preview
+
+🎯 场景7: 不保存视频（仅预览）
+───────────────────────────────────────────────────────────
+python run_tracking.py --mode auto --preview --no-save
+
+# 快速查看效果，不保存输出文件
+
+🎯 场景8: 使用CPU处理
+───────────────────────────────────────────────────────────
+python run_tracking.py --mode auto --device cpu --preview
+
+# 没有GPU时使用CPU
+
+🎯 场景9: 批量处理不显示预览
+───────────────────────────────────────────────────────────
+python run_tracking.py --mode auto
+
+# 后台批量处理，不显示实时画面
+# 适合处理大量视频
+
+🎯 场景10: Python脚本调用
+───────────────────────────────────────────────────────────
+from yolo_distance_tracker import DistanceTracker
+
+# 创建追踪器
+tracker = DistanceTracker(
+    model_path='yolo11n.pt',
+    known_width=0.15,
+    focal_length=650.5
+)
+
+# 处理单个视频
+tracker.process_video(
+    video_path='input.mp4',
+    output_path='output.mp4',
+    show_preview=True
+)
+
+# 批量处理
+from yolo_distance_tracker import process_dataset_videos
+process_dataset_videos(
+    dataset_path='my_dataset/videos',
+    output_dir='my_dataset/tracked_videos',
+    model_path='yolo11n.pt'
+)
+
+📊 输出结果
+───────────────────────────────────────────────────────────
+处理完成后，输出目录结构：
+
+your_dataset/
+├── videos/                    # 原始视频
+│   └── observation.images.front/
+│       └── chunk-000/
+│           └── file-000.mp4
+└── tracked_videos/            # 处理后的视频
+    ├── observation.images.front/
+    │   └── chunk-000/
+    │       └── file-000_tracked.mp4
+    └── processing_stats.json  # 统计信息
+
+统计信息包含：
+- 处理的帧数
+- 检测到目标的帧数
+- 距离范围
+- 处理速度
+
+🔧 常见组合
+───────────────────────────────────────────────────────────
+# 快速测试
+python run_tracking.py --mode auto --preview --no-save
+
+# 标准处理
+python run_tracking.py --mode auto --preview
+
+# 高精度处理
+python run_tracking.py --mode auto --model yolo11m.pt --conf 0.6 --preview
+
+# 自定义模型处理
+python run_tracking.py --mode auto --model best.pt --focal-length 650.5 --preview
+
+# CPU处理
+python run_tracking.py --mode auto --device cpu
+
+💡 提示
+───────────────────────────────────────────────────────────
+1. 首次使用建议加 --preview 查看效果
+2. 确认效果后可以去掉 --preview 批量处理
+3. 如果检测不到目标，尝试降低 --conf 阈值
+4. 如果距离不准，运行相机标定
+5. 处理大量视频时不要加 --preview（更快）
+
+═══════════════════════════════════════════════════════════
